@@ -131,7 +131,7 @@ Atualize a cada commit (troque ⬜ por ✅).
 | 2 | Campo 03 — Execução e desvios | 21/11 | Preenchido — 3b aguardando orientação | Confirmar adequação do item 3b |
 | 2 | Campo 04 — Interação com IA | 21/11 | ✅ | Interação em 16/11/2026, registro em 17/11/2026 |
 | 3 | Registros dos Ciclos 09, 10, 11 e 12 | 26/11 | ✅ | Registros retrospectivos organizados em 24/11/2026 |
-| 3 | Campo 05 — Revisão por pares nº 1 e nº 2 | 26/11 | Revisões registradas; comunicação final pendente | Revisão nº 1 em 23/11; nº 2 em 24/11/2026 |
+| 3 | Campo 05 — Revisão por pares nº 1 e nº 2 | 26/11 | Revisões registradas; comunicação final enviada; retorno aguardado | Revisão nº 1 em 23/11; nº 2 em 24/11/2026 |
 | 3 | Campo 06 — Próximos passos | 26/11 | ✅ | 6a e 6b registrados em 24/11/2026; 6c preservado |
 | 3 | Campo 07 — Evolução conceitual | 26/11 | ✅ | Conteúdo anterior preservado; observação retrospectiva em 24/11/2026 |
 | 🏁 | Defesa Técnica | 18/11 | ✅ | Apresentada em 18/11/2026; Registro do Encerramento preenchido. Avaliação do professor não indicada por este status. |
@@ -693,7 +693,7 @@ Os 16 casos são contados conforme as linhas da tabela; variações da mesma ent
 | 23/11/2026 | Recomendar tratar a conversão da seleção com `try/except ValueError`, informando o problema e permitindo nova tentativa. | Pedro Lucas — recomendação; Pedro Henrique — implementação pendente | Conversão de tipos, exceções e controle de fluxo | A entrada abc provocou ValueError ao concluir ou excluir tarefas. Referência: [Python — Tratamento de exceções](https://docs.python.org/pt-br/3/tutorial/errors.html#handling-exceptions). |
 | 23/11/2026 | Recomendar repetir os testes após os ajustes, incluindo entradas válidas, espaços, letras e números fora do intervalo. | Pedro Lucas — proposta de nova verificação | Testes, validação de entrada e comparação entre resultado esperado e observado | Casos de teste registrados no item 5c desta revisão, que servirão para comparar o comportamento antes e depois das alterações. |
 
-**Atualização em 24/11/2026:** os achados foram apresentados ao colega, que publicou correções. A segunda revisão, registrada abaixo, verificou a versão corrigida. Permanece pendente a comunicação do resultado final da segunda revisão.
+**Atualização em 24/11/2026:** os achados foram apresentados ao colega, que publicou correções. A segunda revisão, registrada abaixo, verificou a versão corrigida. A comunicação do resultado final da segunda revisão foi enviada em 24/11/2026, conforme atualização registrada em 08/12/2026 abaixo.
 
 > **IMPORTANTE:** Decisão registrada sem objeto de conhecimento associado e sem referência é considerada **não rastreável** e não conta para a avaliação formativa. O vínculo entre processo e conteúdo é obrigatório em todas as decisões relevantes.
 
@@ -936,7 +936,9 @@ A leitura do código confirma que a recusa do título ocorre antes do incremento
 | 2. Comparar o código atualizado com os problemas anteriores. | Revisor: Pedro Lucas | 24/11/2026 | Concluída — análise com apoio do Codex | Na leitura do código atualizado, foram identificados .strip() no cadastro e tratamento de ValueError nas operações de conclusão e exclusão. |
 | 3. Conferir documentação e legibilidade. | Revisor: Pedro Lucas | 24/11/2026 | Concluída | Conferi o README adicionado pelo colega, verificando a apresentação do projeto e as instruções para execução. A documentação atende à sugestão da primeira revisão. Também observei a organização do código e a remoção da impressão da lista bruta antes da listagem formatada. |
 | 4. Repetir os testes que falharam na primeira revisão. | Revisor: Pedro Lucas | Até 26/11/2026; realizado em 24/11 | Concluída | Repeti os testes na versão corrigida no terminal do VS Code. O cadastro somente com espaços foi recusado. Entradas textuais e vazias na seleção passaram a apresentar mensagem, sem encerrar o programa. |
-| 5. Verificar as operações válidas e compartilhar o resultado final. | Pedro Lucas e Pedro Henrique | Até 26/11/2026 | Verificação realizada; comunicação final pendente | As operações verificadas e os resultados constam no item 5c. Ainda falta comunicar ao autor a conclusão desta segunda revisão. |
+| 5. Verificar as operações válidas e compartilhar o resultado final. | Pedro Lucas — verificação e envio; Pedro Henrique — destinatário | Comunicação enviada em 24/11/2026 | Verificação e comunicação concluídas; retorno do colega aguardado | As operações verificadas e os resultados constam no item 5c. Enviei ao autor o resultado final da segunda revisão. Até 08/12/2026, não recebi resposta. |
+
+**Comunicação final — atualização registrada em 08/12/2026:** Enviei a Pedro Henrique, em **24/11/2026**, a mensagem com o resultado da segunda revisão e a confirmação das correções verificadas nos testes. Até a data deste registro, não recebi resposta. A comunicação final foi realizada; permanece aguardado apenas o retorno do colega. A ausência de resposta não indica concordância ou confirmação de leitura.
 
 **5b. ANÁLISE DE INSUMOS E CRITÉRIOS DE QUALIDADE:**
 
