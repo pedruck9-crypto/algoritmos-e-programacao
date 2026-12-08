@@ -53,6 +53,14 @@ O Campo 02 foi preenchido após a conclusão da programação da versão acadêm
 
 Em 24/11/2026, ainda não havia recebido a devolutiva da P1 com indicação dos erros e orientações de revisão, nem o enunciado ou esclarecimento necessário para realizar o Checkpoint Conceitual. Os registros que dependem dessas informações permanecem pendentes. Não atribuí ao professor feedback que não recebi nem formulei perguntas para substituir o checkpoint. Quando houver orientação, farei a complementação e registrarei a data real.
 
+### Situação no encerramento da disciplina — atualização em 08/12/2026
+
+**P1:** recebi a nota **4,3**, mas não tive acesso à prova corrigida. A entrega ocorreu fora do horário regular da disciplina, em um momento ao qual não pude comparecer. Por isso, não foi possível analisar as questões incorretas nem registrar orientações específicas da correção.
+
+**Checkpoint Conceitual:** até o encerramento da disciplina, não identifiquei as perguntas ou o enunciado nos materiais consultados. Assim, o campo permanece sem resposta, com essa limitação registrada.
+
+Essas pendências ficam documentadas no encerramento do logbook. Caso eu obtenha posteriormente a prova corrigida ou esclarecimentos sobre o checkpoint, poderei acrescentar uma atualização com a data real.
+
 ### ✅ Padrão de commit do Logbook
 
 ```text
@@ -118,7 +126,7 @@ Atualize a cada commit (troque ⬜ por ✅).
 | 1 | Registros dos Ciclos 01, 02, 03 e 04 | 16/11 | ✅ | [Histórico](https://github.com/pedruck9-crypto/algoritmos-e-programacao/commits/main/LOGBOOK_AFP_Algoritmos_Programacao_2026-2.md) |
 | 1 | Campo 01 — Instrumento de entrada | 16/11 | ✅ | [Histórico](https://github.com/pedruck9-crypto/algoritmos-e-programacao/commits/main/LOGBOOK_AFP_Algoritmos_Programacao_2026-2.md) |
 | 1 | Campo 02 — Aprofundamento | 16/11 | ✅ | [Histórico](https://github.com/pedruck9-crypto/algoritmos-e-programacao/commits/main/LOGBOOK_AFP_Algoritmos_Programacao_2026-2.md) |
-| 2 | Registros dos Ciclos 05, 06, 07 e 08 | 21/11 | ✅ | Registrados em 21/11/2026; devolutiva da P1 pendente |
+| 2 | Registros dos Ciclos 05, 06, 07 e 08 | 21/11 | ✅ | Registrados em 21/11/2026; nota da P1: 4,3; acesso à correção pendente — atualização em 08/12/2026 |
 | 2 | Checkpoint Conceitual | 21/11 | Pendente de orientação | Pendência registrada em 21/11/2026 |
 | 2 | Campo 03 — Execução e desvios | 21/11 | Preenchido — 3b aguardando orientação | Confirmar adequação do item 3b |
 | 2 | Campo 04 — Interação com IA | 21/11 | ✅ | Interação em 16/11/2026, registro em 17/11/2026 |
@@ -772,6 +780,92 @@ As atividades ainda pendentes do plano de ação foram reprogramadas para dezemb
 - **12/12/2026:** testar entradas válidas e inválidas no CRUD e explicar o trecho revisado sem consultar a IA, anotando as dúvidas restantes.
 
 As datas originais ficam preservadas como histórico do planejamento. As atividades reprogramadas permanecem pendentes; registrarei os resultados após sua execução.
+
+### Atualização em 08/12/2026 — execução antecipada do plano de ação
+
+Os registros abaixo foram transferidos do rascunho do Word em 08/12/2026, antes das datas reprogramadas para 09, 10 e 12/12. A revisão de cadastro está datada de 08/12 no rascunho; as tabelas de exercícios e testes não indicavam separadamente sua data de execução. A data desta atualização identifica o registro, sem atribuir uma data de execução não documentada.
+
+#### Revisão de cadastrar_midia()
+
+Revisei a função de cadastro da branch `ciclo-3-funções`. Na minha primeira explicação, confundi as responsabilidades dessa função com as operações do CRUD inteiro e interpretei incorretamente o funcionamento de `return`.
+
+Após conferir o código com apoio do Codex, compreendi que `titulo` recebe a entrada tratada por `.strip()`. A condição verifica se esse texto ficou vazio; nesse caso, exibe a mensagem e `return` encerra a função antes de adicionar uma mídia ou aumentar o identificador. O `return` sem valor retorna `None`.
+
+Quando o título é aceito, o programa cria o dicionário `midia` com o identificador e os demais dados, adiciona esse registro à lista `midias` e incrementa `proximo_id`. Também identifiquei que essa versão pede “filme/série”, mas não valida o conteúdo do campo `tipo`.
+
+**Proposta de melhoria, ainda não implementada ou testada neste registro:** ler o tipo antes de criar o dicionário, validar a entrada e usar o valor validado no campo `"tipo"`, substituindo a leitura atual desse campo.
+
+```python
+tipo = input("Tipo (filme/série): ").strip().lower()
+if tipo not in ("filme", "série"):
+    print("Tipo inválido.")
+    return
+```
+
+Esse trecho deve ficar dentro de `cadastrar_midia()`, antes da criação do dicionário. O comando é `return`, em minúsculas. A proposta valida apenas o tipo; não valida automaticamente gênero, ano ou sinopse.
+
+#### Exercícios de sintaxe e conversão de tipos
+
+**Arquivo informado nas mensagens de execução:** `pratica_erros.py`, executado localmente. As mensagens abaixo são as registradas no Word; a transferência não representa uma nova execução dos testes.
+
+| Entrada ou trecho | Resultado esperado | Resultado observado no Word | Correção registrada e esclarecimento |
+|---|---|---|---|
+| `if titulo != ""` sem dois-pontos, com título Interestelar | Erro de sintaxe | `SyntaxError: expected ':'` | Acrescentar `:` ao final da condição. |
+| `if titulo != "":` seguido de `print(titulo)` sem recuo | Erro de indentação | `IndentationError: expected an indented block after 'if' statement on line 3` | Recuar o `print(titulo)` para dentro do `if`. No rascunho, também simplifiquei a condição para `if titulo:`; essa simplificação não substitui a indentação. |
+| `numero = int(identificador)`, com entrada `abc` | Conversão inválida; com inteiro válido, conversão bem-sucedida | `ValueError: invalid literal for int() with base 10: 'abc'` | Usar `try/except ValueError` para tratar a conversão inválida e orientar o usuário. O resultado com entrada numérica e a execução após a correção não foram transcritos no Word. |
+
+Exemplos corrigidos para estudo:
+
+```python
+titulo = "Interestelar"
+if titulo != "":
+    print(titulo)
+```
+
+```python
+identificador = input("Digite um ID: ")
+try:
+    numero = int(identificador)
+    print(numero)
+except ValueError:
+    print("Digite apenas números.")
+```
+
+O tratamento de `ValueError` evita que essa conversão inválida encerre o exemplo sem orientação. Ele não estabelece, sozinho, uma regra de ID positivo ou de existência do registro.
+
+#### Testes da versão acadêmica do CRUD
+
+**Versão de referência:** [crud_filmes_e_series.py — ciclo-3-funções](https://github.com/pedruck9-crypto/algoritmos-e-programacao/blob/ciclo-3-fun%C3%A7%C3%B5es/crud_filmes_e_series.py). Resultados transcritos do Word, referentes ao CRUD de terminal; não são testes da API da main. A tabela não identificava a versão do interpretador ou o ambiente específico desta execução.
+
+| Nº | Teste / entrada | Resultado esperado | Resultado observado registrado | Avaliação |
+|---|---|---|---|---|
+| 1 | Cadastrar mídia com título válido | Adicionar ao catálogo com um ID. | “Mídia cadastrada com identificador 1”. | Atendeu. |
+| 2 | Cadastrar título vazio | Recusar o cadastro sem consumir um ID. | “O título não pode ficar vazio”. | Recusa confirmada; a sequência do próximo ID não foi registrada neste teste. |
+| 3 | Cadastrar título somente com espaços | Recusar o cadastro sem consumir um ID. | “O título não pode ficar vazio”. | Recusa confirmada; a sequência do próximo ID não foi registrada neste teste. |
+| 4 | Buscar ID existente | Exibir a mídia correspondente. | Registro com id 1, título Interestelar, tipo Filme, gênero ficção científica, ano 2015 e sinopse “pessoas vão para o espaço”. | Atendeu. |
+| 5 | Buscar ID inexistente | Exibir “Mídia não encontrada.”. | “Mídia não encontrada.”. | Atendeu. |
+| 6 | Informar abc como ID na busca | Informar que o identificador deve ser numérico. | “Informe um identificador numérico.”. | Atendeu. |
+| 7 | Atualizar mídia existente | Alterar campos preenchidos e preservar os deixados em branco. | ID 1, título interestelar 2; tipo Filme, gênero ficção científica, ano 2015 e sinopse “pessoas vão para o espaço”. | Marcado como atendido no Word; o registro não detalha quais campos foram deixados em branco. |
+| 8 | Excluir mídia existente e buscar seu ID | Remover a mídia e informar que não foi encontrada na consulta seguinte. | “Mídia não encontrada” e “Nenhuma mídia cadastrada”. | Atendeu conforme o relato registrado. |
+
+A leitura do código confirma que a recusa do título ocorre antes do incremento de `proximo_id`. Essa conferência estática é distinta da verificação prática da sequência dos identificadores.
+
+#### Explicação sem consulta e conferência posterior
+
+**Função escolhida:** `buscar_midia(identificador)`. A coluna central preserva minha explicação original, inclusive os equívocos. A última coluna registra a conferência posterior com apoio do Codex em 08/12/2026 e não representa uma resposta sem consulta.
+
+| Ponto | Minha explicação sem consultar código ou IA — transcrição do Word | O que confirmei ou corrigi ao conferir o código |
+|---|---|---|
+| Finalidade da função | “Como as mídias são salvas em um dicionário a função busca as mídias existente no dicionário e retorna ela e aparece a mensagem nenhuma mídia não encontrada caso ela não exista.” | A função procura um registro na lista `midias`. Cada mídia é um dicionário. Ela retorna o registro encontrado ou `None`; a mensagem de mídia não encontrada é exibida pelo trecho que a chama. |
+| Dados ou parâmetros que recebe | “O indentificador da mídia cadastrada” | Recebe o parâmetro `identificador`, comparado com o campo `"id"` de cada registro. A leitura de entrada e a conversão para inteiro ocorrem fora dessa função. O trecho de cadastro que eu havia colado nesta linha não explicava o parâmetro da busca. |
+| Variáveis utilizadas | “For in midia in midias” e “E ID para localizar o id da midia castrada” | `midias` é a lista consultada; `midia` representa cada dicionário percorrido; `identificador` é o valor procurado; `"id"` é uma chave do dicionário. `for` e `in` são palavras da linguagem, não variáveis. |
+| Condições e laços | “Percorre o código em busca do id da midia cadastrada” | O `for` percorre os registros da lista, não o código. O `if midia["id"] == identificador` compara os identificadores. |
+| Retorno e encerramento | “Exibe o status da mídia, id, tipo, título, ano, sinopse e genêro” | A busca não exibe os dados diretamente. `return midia` entrega o dicionário e encerra a função assim que encontra o ID. Se o laço termina sem encontrar, `return None` indica ausência. O trecho de criação do dicionário que eu havia colado nesta linha pertencia ao cadastro. |
+| Dúvidas que permaneceram | “Como deixei passar no código do crud, o programa aceitar outras funções sem ser filme ou série.” | A dúvida se refere à validação do campo `tipo` no cadastro. “Filme” e “série” são valores desse campo, não funções. A proposta de validação está registrada acima e ainda preciso compreender sua integração antes de implementá-la. |
+
+**Situação do plano:** revisão de cadastro, exercícios e oito casos de teste registrados. A explicação sem consulta foi feita, mas revelou dificuldades sobre lista e dicionário, parâmetros, retorno e exibição. As correções acima registram o aprendizado com apoio; ainda preciso praticar uma nova explicação independente e completar as evidências práticas que não foram detalhadas.
+
+**Fontes de conferência:** [código acadêmico consultado](https://github.com/pedruck9-crypto/algoritmos-e-programacao/blob/ciclo-3-fun%C3%A7%C3%B5es/crud_filmes_e_series.py), [Erros e exceções](https://docs.python.org/pt-br/3/tutorial/errors.html), [Definindo funções](https://docs.python.org/pt-br/3/tutorial/controlflow.html#defining-functions) e apoio do Codex na revisão do registro.
 
 **6c. Pergunta que a banca pode fazer — com resposta fundamentada (mínimo 5 linhas):**
 
