@@ -117,3 +117,67 @@ def test_imagem_personalizada_ultimato_e_preservada(client):
     midia_id = db.create_midia({"titulo": "Vingadores: Ultimato", "tipo": "filme", "imagem_url": url})
     db.init_db()
     assert db.get_midia(midia_id)["imagem_url"] == url
+
+
+def test_filtros_e_paginacao_sao_aplicados(client):
+    for titulo, genero, tipo in [
+        ("Duna", "Ficção científica", "filme"),
+        ("Duna: Parte Dois", "Ficção científica", "filme"),
+        ("Fundação", "Ficção científica", "série"),
+        ("O Poderoso Chefão", "Drama", "filme"),
+    ]:
+        resposta = client.post(
+            "/midias",
+            json={"titulo": titulo, "genero": genero, "tipo": tipo},
+        )
+        assert resposta.status_code == 201
+
+    filtradas = client.get(
+        "/midias?titulo=Duna&genero=Ficção&tipo=filme&limit=1&offset=1"
+    )
+    assert filtradas.status_code == 200
+    assert [midia["titulo"] for midia in filtradas.json()] == ["Duna: Parte Dois"]
+
+
+def test_consulta_e_exclusao_de_id_inexistente_retorna_404(client):
+    assert client.get("/midias/999").status_code == 404
+    assert client.delete("/midias/999").status_code == 404
+
+
+def test_atualizacao_sem_campos_retorna_400(client):
+    criada = client.post("/midias", json={"titulo": "Duna", "tipo": "filme"})
+    resposta = client.put(f"/midias/{criada.json()['id']}", json={})
+    assert resposta.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "dados",
+    [
+        {"titulo": "", "tipo": "filme"},
+        {"titulo": "Duna", "tipo": "documentário"},
+        {"titulo": "Duna", "tipo": "filme", "ano": 1899},
+        {"titulo": "Duna", "tipo": "filme", "ano": 2101},
+        {"tipo": "filme"},
+    ],
+)
+def test_criacao_rejeita_campos_invalidos(client, dados):
+    assert client.post("/midias", json=dados).status_code == 422
+
+
+def test_atualizacao_rejeita_ano_invalido(client):
+    criada = client.post("/midias", json={"titulo": "Duna", "tipo": "filme"})
+    resposta = client.put(
+        f"/midias/{criada.json()['id']}", json={"ano": 1899}
+    )
+    assert resposta.status_code == 422
+
+
+def test_midia_criada_permanece_no_banco_apos_nova_sessao(client):
+    criada = client.post(
+        "/midias",
+        json={"titulo": "Persistente", "tipo": "série", "ano": 2024},
+    )
+    midia_id = criada.json()["id"]
+
+    # Uma nova sessão de banco consulta o arquivo temporário isolado pelo fixture.
+    assert db.get_midia(midia_id)["titulo"] == "Persistente"
