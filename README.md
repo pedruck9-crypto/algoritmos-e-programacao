@@ -232,3 +232,34 @@ O arquivo `.env` local já é ignorado pelo Git. Somente um modelo sem segredos 
 - [Documentação do Alembic](https://alembic.sqlalchemy.org/en/latest/).
 
 O desenvolvimento pode avançar em entregas pequenas. O README deve ser atualizado à medida que cada recurso sair do planejamento e passar a funcionar.
+
+
+## Qualidade, análise estática e revisão
+
+O trabalho nesta branch seguirá uma sequência inspirada na palestra de Lauren Tan:
+
+1. **Codebase:** entender a estrutura, os padrões e o comportamento já existente.
+2. **Static analysis:** executar verificações automáticas compatíveis com o código.
+3. **Prose:** manter README e instruções claras e coerentes com o que o código realmente faz.
+4. **Human review:** revisar as mudanças, os resultados e as limitações antes de integrar.
+
+As camadas se complementam: análise estática encontra classes de problemas previstas por regras; testes exercitam comportamentos escolhidos; revisão humana avalia contexto, riscos e decisões. Nenhuma delas prova, sozinha, que o sistema está correto. Problemas recorrentes devem virar regras verificáveis ou testes de regressão.
+
+### Ferramentas
+
+| Ferramenta | Uso proposto | Situação nesta branch |
+|---|---|---|
+| Ruff | Lint e formatação/análise Python. | Planejada; não configurada ainda. |
+| ESLint | Análise do JavaScript. O script atual está embutido em `index.html`; separar esse código progressivamente facilita lint e manutenção. | Planejada; não configurada ainda. |
+| Semgrep | Regras de segurança e padrões específicos do projeto, adicionadas conforme necessidade. | Planejada; não configurada ainda. |
+| Pytest | Testes da API, validação, persistência e regressões do CRUD. | Configurado no projeto; ampliado nesta branch. |
+| GitHub Actions | Executar automaticamente pytest e testes Node em push e pull request. | Configurado em `.github/workflows/tests.yml`. |
+| SonarQube | Métricas adicionais de qualidade e manutenção quando o projeto justificar essa infraestrutura. | Opcional para etapa posterior. |
+
+Ruff e ESLint não entendem automaticamente todas as regras de negócio. Semgrep depende das regras e dos padrões que conseguir reconhecer. Testes cobrem apenas cenários escritos, e CI apenas automatiza os comandos configurados. SonarQube pode acrescentar métricas, mas não substitui testes, análise de segurança ou revisão humana.
+
+### Cobertura testada e planejada
+
+Os testes atuais do CRUD verificam criação, listagem, busca por ID, edição, exclusão, filtros, paginação, validações, respostas 404, persistência no banco SQLite temporário e a regra de “Vingadores: Ultimato” (criação condicional, ausência de duplicatas em chamadas sequenciais e preservação/preenchimento da capa). Os testes das capas continuam cobrindo geração SVG e tratamento de URLs/imagens no navegador.
+
+Continuam **planejados, não implementados nem testados**: cadastro/login de contas reais, sessão/logout, autorização e isolamento entre proprietários, migração e persistência PostgreSQL, armazenamento durável de imagens, fila e recuperação de tarefas, cotas/idempotência, falhas e timeouts do provedor, proteção de segredos e geração com provedor simulado. Quando essas funcionalidades forem desenvolvidas, seus testes devem usar serviços simulados e nunca efetuar chamadas pagas nos testes comuns.
