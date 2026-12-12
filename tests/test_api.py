@@ -181,3 +181,36 @@ def test_midia_criada_permanece_no_banco_apos_nova_sessao(client):
 
     # Uma nova sessão de banco consulta o arquivo temporário isolado pelo fixture.
     assert db.get_midia(midia_id)["titulo"] == "Persistente"
+
+
+def test_rota_publica_de_ia_nao_chama_adapter_mesmo_com_requisicao_direta(
+    client, monkeypatch
+):
+    import crud_filmes_e_series as api
+
+    class AdaptadorPagoFalso:
+        def __init__(self):
+            self.chamadas = 0
+
+        def gerar(self, **_kwargs):
+            self.chamadas += 1
+            raise AssertionError("O adapter não deve ser chamado na versão pública")
+
+    adapter = AdaptadorPagoFalso()
+    monkeypatch.setattr(api, "image_generation_adapter", adapter, raising=False)
+
+    resposta = client.post(
+        "/midias/1/capa-ia",
+        json={"prompt": "chamada direta para tentar gerar imagem"},
+    )
+
+    assert resposta.status_code == 503
+    assert "indisponível" in resposta.json()["detail"]
+    assert adapter.chamadas == 0
+
+
+def test_interface_online_mostra_botao_de_ia_desabilitado_e_aviso(client):
+    resposta = client.get("/")
+    assert resposta.status_code == 200
+    assert 'disabled title="Indisponível na versão online"' in resposta.text
+    assert "Indisponível na versão online por restrição de orçamento" in resposta.text

@@ -263,3 +263,46 @@ Ruff e ESLint não entendem automaticamente todas as regras de negócio. Semgrep
 Os testes atuais do CRUD verificam criação, listagem, busca por ID, edição, exclusão, filtros, paginação, validações, respostas 404, persistência no banco SQLite temporário e a regra de “Vingadores: Ultimato” (criação condicional, ausência de duplicatas em chamadas sequenciais e preservação/preenchimento da capa). Os testes das capas continuam cobrindo geração SVG e tratamento de URLs/imagens no navegador.
 
 Continuam **planejados, não implementados nem testados**: cadastro/login de contas reais, sessão/logout, autorização e isolamento entre proprietários, migração e persistência PostgreSQL, armazenamento durável de imagens, fila e recuperação de tarefas, cotas/idempotência, falhas e timeouts do provedor, proteção de segredos e geração com provedor simulado. Quando essas funcionalidades forem desenvolvidas, seus testes devem usar serviços simulados e nunca efetuar chamadas pagas nos testes comuns.
+
+## Política de custos e limites dos provedores
+
+**Orçamento operacional aprovado: R$ 0,00.** Priorizar serviços gratuitos e ferramentas de código aberto. Não contratar planos pagos, iniciar testes gratuitos que exijam pagamento posterior, adicionar método de pagamento, habilitar recarga automática ou permitir uso sob demanda. Se uma cota acabar, a função deve ficar temporariamente indisponível até a próxima janela gratuita ou até uma decisão explícita de orçamento. Não migrar automaticamente para plano pago.
+
+Os limites gratuitos são cotas externas sujeitas a alteração. Conferir os links oficiais antes de adotar ou publicar uma arquitetura; números abaixo verificados em **12/12/2026** e devem ser revalidados antes de configurar os serviços.
+
+| Serviço/plano gratuito | Limites oficiais consultados | Efeito no projeto |
+|---|---|---|
+| Vercel Hobby | Limites mensais incluem 100 GB de transferência rápida, 1 milhão de requisições CDN e 1 milhão de invocações de funções; o limite da função também inclui 4 horas de CPU ativa e 360 GB-hora de memória provisionada. Ao exceder vários limites, o recurso pode ficar pausado até a janela de reinício. | Usar apenas dentro das cotas Hobby; não migrar para Pro nem ativar consumo adicional. Este plano não garante disponibilidade contínua sem limites. |
+| Neon Postgres Free | 100 CU-horas por projeto/mês, 1 GB de armazenamento PostgreSQL por projeto, 5 GB de transferência de rede por projeto, até 2 CU e 10 branches por projeto. Ao atingir CU-horas ou transferência, o compute é suspenso até o próximo período; acima do limite de armazenamento, gravações que aumentem o banco falham. | Se a cota for atingida, pausar escrita ou tornar o recurso temporariamente indisponível. Não atualizar o plano automaticamente. Neon também oferece produtos separados; não ativar AI Gateway, Object Storage ou Functions pagos/creditados. |
+| Vercel Blob em Hobby | Inclui 1 GB/mês de armazenamento médio, 10 mil operações simples/mês, 2 mil operações avançadas/mês e 10 GB de transferência Blob/mês. As cotas Hobby são compartilhadas com serviços Vercel relevantes; ao excedê-las, o Blob deixa de ficar acessível por até 30 dias, sem cobrança adicional de uso no Hobby. | O uso fica condicionado às cotas gratuitas e poderá falhar temporariamente. Não habilitar Pro ou uso adicional para restaurar o serviço. O limite interno de 200 KB por capa não é cota do provedor. |
+
+Referências oficiais: [limites do Vercel Hobby](https://vercel.com/docs/plans/hobby), [preços e limites do Vercel Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing), [preços e cotas Neon](https://neon.com/pricing). A existência de uma camada gratuita não torna todo uso ilimitado nem garante que preços e condições permaneçam iguais.
+
+### Limites internos propostos
+
+Estes são parâmetros de produto para planejar e testar; **não são quotas oficiais** de Vercel, Neon ou OpenAI, nem estão implementados nesta versão:
+
+| Limite interno | Proposta | Situação |
+|---|---:|---|
+| Contas reais | 50 contas | Planejado |
+| Mídias por usuário | 100 mídias | Planejado |
+| Arquivo de capa | Até 200 KB por capa armazenada | Planejado |
+| Alternativas | Uma capa alternativa por mídia | Planejado |
+| Processamento de imagem | Até 5 por usuário por dia quando o serviço estiver disponível | Planejado |
+| Chamadas a APIs pagas na versão pública | 0 | Regra de produto; bloqueio público implementado |
+
+### Capas com IA: versão local e versão pública
+
+- **Local:** está planejado permitir que o próprio usuário configure sua chave no ambiente local protegido por ele, reaproveitando o Docker Compose. A chave não deve entrar no Git, no navegador em páginas públicas, nos logs ou em qualquer solicitação ao domínio público. O backend local deverá fazer a chamada ao provedor; o usuário é responsável pelos custos que solicitar diretamente. Nenhuma chave real ou integração local foi configurada nesta branch.
+- **Online:** a interface exibe **“Melhorar capa com IA”** desabilitado e informa a restrição de orçamento. A rota pública `POST /midias/{midia_id}/capa-ia` responde indisponível sem chamar provedor, inclusive quando chamada diretamente. A versão pública não coleta chaves pessoais e não realiza chamadas pagas. Essa proteção no servidor é independente do botão desabilitado.
+- **Conta administrativa futura:** uma conta de serviço OpenAI é somente uma possibilidade futura, permanece desabilitada e não tem credencial configurada. Qualquer habilitação exige decisão explícita sobre orçamento; não faz parte do orçamento atual de R$ 0,00.
+
+### Arquitetura futura de provedores
+
+Quando a geração for desenvolvida, aplicar o **Adapter Pattern**: uma interface pequena para gerar/editar capa, com implementações separadas para execução local, integração administrativa futura e provedor falso dos testes. Regras de catálogo, validação, autorização, cotas e armazenamento permanecem no domínio da aplicação, sem depender de SDK de um provedor específico. A versão online pública deve usar o bloqueio/indisponibilidade ou um adapter simulado, nunca o adapter pago. Usar o princípio do menor privilégio para qualquer credencial futura.
+
+## Qualidade e segurança: requisitos adicionais
+
+Manter a sequência **Codebase → Static Analysis → Prose → Human Review**, como camadas complementares. Ruff, ESLint e Semgrep continuam planejados; pytest e GitHub Actions estão configurados; SonarQube permanece complementar e futuro. Uma falha/limite gratuito deve levar a indisponibilidade temporária, nunca a uma cobrança automática.
+
+O teste da rota pública deve enviar uma requisição HTTP direta e confirmar resposta de indisponibilidade e zero chamadas ao adapter. O teste não deve possuir chave real nem acessar rede ou serviço pago.

@@ -179,3 +179,14 @@ def deletar_midia(midia_id: int = Path(..., ge=1, description="ID da mídia")):
 
     db_delete_midia(midia_id)
     return {"mensagem": f"Mídia com ID {midia_id} removida com sucesso"}
+
+
+# Geração pública desativada por política de orçamento: não aceitar nem encaminhar
+# chaves pessoais e não chamar nenhum provedor pago.
+@app.post("/midias/{midia_id}/capa-ia", status_code=503, tags=["Mídias"])
+def melhorar_capa_com_ia(midia_id: int = Path(..., ge=1, description="ID da mídia")):
+    """Retornar indisponibilidade sem chamar serviço de geração de imagens."""
+    raise HTTPException(
+        status_code=503,
+        detail="Melhoria de capa com IA indisponível na versão online.",
+    )

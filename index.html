@@ -750,6 +750,8 @@
                             ${m.sinopse ? `<div class="media-sinopse">${m.sinopse}</div>` : ''}
                             <div class="media-actions">
                                 <button class="btn-secondary" onclick="copiarId(${m.id})">📋 Copiar ID</button>
+                                <button type="button" disabled title="Indisponível na versão online">✨ Melhorar capa com IA</button>
+                                <small class="ai-unavailable-notice">Indisponível na versão online por restrição de orçamento. Não são aceitas chaves pessoais.</small>
                             </div>
                         </div>
                     `).join('');
