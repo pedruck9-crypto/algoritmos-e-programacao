@@ -33,3 +33,20 @@ Estas regras se aplicam a todo o repositório. Antes de editar, leia o README, o
 - Diferencie checks configurados e executados de ferramentas apenas planejadas; informe limitações e resultados reais.
 - Análise estática complementa testes e revisão humana; não prova ausência de defeitos.
 - Toda mudança exige revisão humana antes de ser considerada pronta. Confira diff, documentação, segurança e compatibilidade antes de publicar.
+ ## Política de custos do projeto
+
+- O orçamento operacional atual é de R$ 0,00.
+- Priorizar ferramentas e serviços gratuitos.
+- Não contratar serviços pagos sem autorização
+  expressa do proprietário do projeto.
+- Não habilitar recargas automáticas.
+- Não realizar chamadas pagas durante os testes.
+- Utilizar um provedor simulado de IA na versão
+  online pública.
+- Manter a integração com APIs pagas desabilitada
+  por padrão.
+- Permitir credenciais próprias apenas no ambiente
+  local controlado pelo usuário.
+- Verificar os limites dos planos gratuitos.
+- Impedir operações pagas não autorizadas.
+- Documentar qualquer possível custo futuro.
