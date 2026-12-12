@@ -17,6 +17,14 @@ Estas regras se aplicam a todo o repositório. Antes de editar, leia o README, o
 - Não afirme que credenciais demonstrativas autenticam usuários: hoje elas não criam login nem protegem rotas.
 - Para mudanças futuras de autenticação, derive identidade no servidor, verifique propriedade no servidor e teste acesso entre contas. Ocultar controles na interface não é autorização.
 - Não registre segredos ou detalhes internos em erros voltados ao usuário.
+- Não solicitar chaves pessoais da OpenAI na versão pública sem autorização contratual.
+-Utilizar contas de serviço com o princípio do menor privilégio (Least Privilege).
+-Manter credenciais exclusivamente no ambiente protegido do servidor.
+-Separar a implementação da IA das regras de negócio do CRUD.
+-Permitir a substituição do provedor de imagens.
+-Utilizar provedores simulados nos testes automatizados.
+-Verificar os termos de uso antes de integrar novos provedores.
+-Não utilizar tokens de autenticação como credenciais de geração sem suporte oficial.
 
 ## Verificação e revisão
 
