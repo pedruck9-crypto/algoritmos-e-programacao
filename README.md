@@ -37,11 +37,11 @@ As credenciais demonstrativas existentes não autenticam visitantes nem protegem
 | Autorização | Permitir que cada pessoa altere apenas seu catálogo e suas tarefas. | Planejada |
 | Sessão e logout | Expirar acessos e encerrar sessões de forma controlada. | Planejada |
 | Armazenamento de imagens | Guardar as capas geradas fora do disco temporário da Vercel. | Planejada |
-| Botão “Criar capa com IA” | Solicitar uma ilustração a partir de título, gênero e sinopse. | Planejada |
+| Botão “Melhorar capa com IA” | Exibir desabilitado e avisar sobre a restrição de orçamento; geração online bloqueada no backend. | Bloqueio implementado; geração não implementada |
 | Fila de geração | Processar imagens sem depender da duração de uma requisição web. | Planejada |
 | Acompanhamento e recuperação | Mostrar progresso, falhas e opção de tentar novamente. | Planejada |
 | Limites de geração | Controlar uso simultâneo, repetição de cliques e orçamento. | Planejada |
-| Chaves individuais de API | Permitir que cada usuário configure a própria chave, em uma etapa posterior. | Planejada |
+| Chave pessoal de API | Uso exclusivamente local, sob controle e responsabilidade de custos do usuário; nunca solicitada ou encaminhada pela versão pública. | Planejado apenas para uma versão local futura |
 
 ## Fluxo futuro de capa com IA
 
@@ -57,80 +57,9 @@ A API de imagens da OpenAI é uma possibilidade de provedor para um futuro adapt
 Uma chave pessoal só poderá ser configurada no ambiente local do usuário, nunca enviada ao domínio público, solicitada pela interface online, armazenada no banco da aplicação pública ou gravada no Git/logs. A documentação e exemplos devem usar valores vazios/fictícios. O adapter administrativo futuro permanecerá desativado por padrão e só pode ser habilitado após decisão explícita sobre orçamento e menor privilégio.
 
 A chave local requer um mecanismo de configuração local explícito e seguro quando a funcionalidade for implementada. O arquivo de segredo não será versionado; o Compose publicado não encaminhará essa chave ao serviço online nem a containers públicos. Nenhum segredo real ou integração foi criado nesta etapa.
-## Esboço em Python: solicitar e acompanhar geração
+## Integração de geração (não implementada)
 
-**Exemplo conceitual, não executável como está.** Funções de autenticação, acesso ao banco e fila ainda precisam ser implementadas. Este bloco não deve substituir a API atual antes de existir essa infraestrutura.
-
-```python
-from fastapi import Depends, FastAPI
-
-app = FastAPI()
-
-
-@app.post("/midias/{midia_id}/capa-ia", status_code=202)
-def solicitar_capa(
-    midia_id: int,
-    usuario=Depends(obter_usuario_autenticado),
-):
-    # Consultar pelo ID e pelo proprietário evita acesso ao catálogo de terceiros.
-    midia = buscar_midia_do_usuario(midia_id, usuario.id)
-    verificar_permissao_para_ia(usuario)
-    verificar_cota_e_tarefa_em_andamento(usuario.id, midia.id)
-
-    # Registrar a tarefa e reservar a cota de forma consistente no servidor.
-    tarefa = registrar_e_enfileirar_geracao(
-        midia_id=midia.id,
-        usuario_id=usuario.id,
-    )
-    return {"tarefa_id": tarefa.id, "status": "aguardando"}
-
-
-@app.get("/tarefas/{tarefa_id}")
-def consultar_tarefa(
-    tarefa_id: str,
-    usuario=Depends(obter_usuario_autenticado),
-):
-    tarefa = buscar_tarefa_do_usuario(tarefa_id, usuario.id)
-    return {
-        "status": tarefa.status,
-        "imagem_url": tarefa.imagem_url,
-        "mensagem": tarefa.mensagem_publica,
-    }
-```
-
-A identificação do usuário deve vir da sessão validada pelo servidor, nunca de um `usuario_id` enviado livremente pelo navegador. Além dessa rota de IA, as rotas existentes de criação, atualização e exclusão também precisarão verificar o proprietário.
-
-## Esboço em Python: processo de geração
-
-**Pseudocódigo de um worker separado da requisição web.** A fila deve ser durável; iniciar uma tarefa somente na memória da função web não garante que ela termine na Vercel.
-
-```python
-def processar_geracao(tarefa_id: str):
-    tarefa = carregar_e_reservar_tarefa(tarefa_id)
-
-    try:
-        midia = buscar_midia_do_usuario(
-            tarefa.midia_id, tarefa.usuario_id
-        )
-        marcar_tarefa(tarefa.id, "gerando")
-        descricao = montar_descricao_da_capa(midia)
-
-        # A chave é obtida no servidor; ela não vai no conteúdo da fila.
-        chave = obter_chave_protegida_para_geracao(tarefa.usuario_id)
-        imagem = gerar_imagem_no_provedor(
-            chave_api=chave,
-            descricao=descricao,
-        )
-
-        referencia = salvar_imagem_em_armazenamento_persistente(imagem)
-        salvar_resultado_para_aprovacao(tarefa.id, referencia)
-        marcar_tarefa(tarefa.id, "concluida")
-    except ErroDeGeracao:
-        registrar_falha_sem_segredos(tarefa.id)
-        marcar_tarefa(tarefa.id, "falhou")
-```
-
-Será necessário definir timeout, tentativas limitadas, recuperação de tarefas interrompidas e destino de arquivos gerados que não forem aplicados. Erros exibidos ao visitante não devem revelar chaves nem detalhes internos do provedor.
+Os antigos exemplos de endpoint e worker foram removidos por sugerirem que chaves pessoais poderiam ser recebidas, armazenadas ou usadas pelo servidor. A versão pública deste projeto não tem rota de execução de provedor: o endpoint de capa retorna 503 antes de qualquer integração. Uma arquitetura futura deverá ser descrita a partir dos adapters local/admin/simulado, sem colocar a chave pessoal no servidor público.
 
 ## PostgreSQL e estrutura dos dados
 
