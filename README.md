@@ -4,7 +4,7 @@
 
 A branch `Crud_com_imagens_geradas_por_ia_e_autenticacao` parte do CRUD de portfólio e reúne o plano para adicionar contas de usuários, permissões, PostgreSQL, armazenamento persistente de imagens e geração opcional de capas com IA.
 
-Este README documenta a proposta. Autenticação, integração com IA, fila de tarefas e PostgreSQL ainda não estão implementados. Os esboços em Python abaixo são ilustrativos e dependem de serviços e funções que precisam ser desenvolvidos.
+Este README documenta a proposta e distingue planejamento de implementação. Autenticação, integração com IA, fila de tarefas e PostgreSQL ainda não estão implementados.
 
 Projeto de estudo de **Pedro Lucas Pereira Rolim**, estudante de Sistemas de Informação na UNDB, desenvolvido a partir da disciplina de **Algoritmos e Programação**, ministrada por **Rondineli Seba Salomão**. Esta evolução amplia o escopo acadêmico original.
 
@@ -72,7 +72,7 @@ A migração precisará adaptar a criação do engine SQLModel, instalar o drive
 | Conta | ID, identificação de login única, hash da senha e datas. |
 | Mídia | Campos atuais, ID do proprietário e referência da capa aplicada. |
 | Tarefa de geração | ID, proprietário, mídia, estado, datas, tentativas e referência do resultado. |
-| Credencial do provedor | Proprietário, provedor e segredo protegido ou referência ao serviço de segredos. |
+| Credencial administrativa futura | Referência a um secret store fora do banco, somente se aprovada e habilitada no futuro. Chaves pessoais ficam exclusivamente na máquina local do usuário. |
 
 Antes de migrar, planejar como tratar as tabelas existentes e copiar os dados que precisarem ser preservados. Os registros de credenciais demonstrativas não devem virar contas autenticáveis automaticamente.
 
