@@ -43,42 +43,20 @@ As credenciais demonstrativas existentes não autenticam visitantes nem protegem
 | Limites de geração | Controlar uso simultâneo, repetição de cliques e orçamento. | Planejada |
 | Chaves individuais de API | Permitir que cada usuário configure a própria chave, em uma etapa posterior. | Planejada |
 
-## Fluxo de uma capa com IA
+## Fluxo futuro de capa com IA
 
-1. O usuário autenticado abre uma mídia do próprio catálogo.
-2. Clica em **“Criar capa com IA”**.
-3. O servidor verifica a sessão, a propriedade da mídia, a disponibilidade do serviço e a cota de geração.
-4. Uma tarefa é registrada no PostgreSQL e encaminhada para uma fila persistente.
-5. Um processo de geração monta a descrição e chama o provedor de IA.
-6. A imagem é salva em armazenamento persistente de arquivos.
-7. O banco recebe a referência da imagem e a tarefa é marcada como concluída.
-8. A interface consulta o andamento, mostra uma prévia e permite aplicar a nova capa.
+Este é um esboço de arquitetura e não descreve uma capacidade ativa. A versão pública está bloqueada no frontend e backend: a rota responde 503 sem chamar provedores. Não enviar chaves nem solicitações de geração ao domínio público.
 
-Enquanto a tarefa estiver em andamento ou falhar, a capa atual continua disponível. O servidor deve evitar solicitações duplicadas e impedir que uma tarefa antiga sobrescreva uma capa escolhida mais recentemente.
+No uso local futuro, o usuário executará o serviço localmente com sua própria chave e será responsável pelos custos que solicitar. A chave permanece no ambiente local controlado pelo usuário; o browser pode falar com o backend local, mas a chave e os pedidos não podem ser retransmitidos pelo servidor público. Enquanto a integração local não existir, o recurso também não estará disponível localmente.
 
-Para obter texto legível e manter a identidade visual do catálogo, a proposta inicial é pedir uma ilustração sem letras e desenhar título e informações da mídia por código.
-
-Exemplo de descrição:
-
-> Ilustração cinematográfica de ficção científica para “Ecos do Tempo”: um viajante diante de um portal espacial com fragmentos de diferentes épocas, tons azuis e roxos, composição horizontal e espaço livre para o título. Não incluir letras nem logotipos.
-
+Quando autorizada e disponível, a sequência local planejada é: usuário seleciona uma mídia, o adapter local valida o arquivo/cota e pede uma edição ao provedor escolhido pelo usuário; a prévia é aplicada apenas após confirmação. A capa atual deve permanecer se houver falha. Não executar processamento em fila pública nem armazenar chaves de usuário na nuvem.
 ## Serviço de IA e uso de chaves
 
-O primeiro provedor proposto é a API de imagens da OpenAI. O modelo, qualidade, dimensões, custos e disponibilidade deverão ser conferidos na documentação oficial no momento da implementação.
+A API de imagens da OpenAI é uma possibilidade de provedor para um futuro adapter local e, muito adiante, uma integração administrativa separada. Nenhum modelo, credencial, conta paga ou chamada de API está configurado nesta branch. O usuário da execução local será responsável pelos custos das imagens que solicitar usando a própria conta/chave.
 
-Na primeira etapa, a geração pode ficar restrita a um administrador, usando uma chave configurada no servidor e um orçamento controlado. A geração pública só deve ser liberada após implementar autenticação, autorização e limites.
+Uma chave pessoal só poderá ser configurada no ambiente local do usuário, nunca enviada ao domínio público, solicitada pela interface online, armazenada no banco da aplicação pública ou gravada no Git/logs. A documentação e exemplos devem usar valores vazios/fictícios. O adapter administrativo futuro permanecerá desativado por padrão e só pode ser habilitado após decisão explícita sobre orçamento e menor privilégio.
 
-Em uma etapa posterior, cada usuário poderá cadastrar a própria chave. Nesse caso:
-
-- A chave deve ser transmitida ao servidor por HTTPS e nunca incluída no código público, em URLs ou em logs.
-- Caso seja armazenada, deve ser criptografada com uma chave de proteção mantida fora do banco ou guardada em um serviço de segredos.
-- Senhas de login recebem hash; chaves de API exigem armazenamento recuperável protegido, pois serão usadas para chamar o provedor.
-- A interface deve mostrar somente uma identificação mascarada e permitir substituir ou remover a chave.
-- A fila deve receber apenas a referência da credencial; o processo de geração recupera o segredo no momento necessário.
-- A cobrança da geração ocorre na conta do provedor associada à chave utilizada. Isso precisa ser explicado antes da solicitação.
-
-Não salvar a chave em `localStorage`, no `index.html` ou em texto puro no PostgreSQL.
-
+A chave local requer um mecanismo de configuração local explícito e seguro quando a funcionalidade for implementada. O arquivo de segredo não será versionado; o Compose publicado não encaminhará essa chave ao serviço online nem a containers públicos. Nenhum segredo real ou integração foi criado nesta etapa.
 ## Esboço em Python: solicitar e acompanhar geração
 
 **Exemplo conceitual, não executável como está.** Funções de autenticação, acesso ao banco e fila ainda precisam ser implementadas. Este bloco não deve substituir a API atual antes de existir essa infraestrutura.
@@ -184,33 +162,24 @@ Esconder um botão na interface não substitui a autorização da rota no servid
 
 ## Configuração futura do ambiente
 
-Exemplo de nomes de variáveis para um futuro `.env.example`. Os valores abaixo são apenas ilustrativos; a aplicação atual não lê todas essas configurações.
+Os exemplos abaixo são conceituais e a aplicação atual não lê essas variáveis. `LOCAL_IMAGE_API_KEY` destina-se exclusivamente a uma futura execução local, em arquivo ignorado pelo Git ou mecanismo local equivalente. Não definir nem enviar essa variável à Vercel, preview público, GitHub Actions ou banco hospedado.
 
 ```dotenv
-DATABASE_URL=postgresql+psycopg://usuario:senha@localhost:5432/catalogo
-AUTH_SECRET=
-OPENAI_API_KEY=
+# Exemplo conceitual local; ainda não consumido pela aplicação
+LOCAL_IMAGE_API_KEY=
 IMAGE_MODEL=
-IMAGE_STORAGE_BUCKET=
-QUEUE_URL=
 ```
 
-O prefixo `postgresql+psycopg` pressupõe a escolha e instalação do driver `psycopg`. A integração real deve carregar as configurações no servidor e validar variáveis obrigatórias.
-
-O arquivo `.env` local já é ignorado pelo Git. Somente um modelo sem segredos deve ser versionado. Na Vercel, configurar os segredos nas variáveis de ambiente e separar as configurações de desenvolvimento, preview e produção. Contas, planos pagos e serviços externos devem ser configurados deliberadamente antes de habilitar gerações reais.
-
+A chave administrativa de eventual serviço futuro será independente da chave pessoal local, mantida em ambiente protegido com menor privilégio e permanecerá ausente/desabilitada até aprovação explícita de orçamento. Nenhuma dessas credenciais está configurada nesta branch. Não existe hoje fluxo de segredo no Docker Compose; isso deverá ser implementado e testado antes de qualquer uso local de IA.
 ## Ordem sugerida de implementação
 
-1. Preparar PostgreSQL, conexão e migrações; conferir a preservação dos dados necessários.
-2. Criar contas, sessão e autorização por proprietário.
-3. Configurar armazenamento persistente de imagens.
-4. Implementar fila, estados das tarefas e acompanhamento na interface.
-5. Integrar o provedor de IA em ambiente de desenvolvimento, inicialmente para administrador.
-6. Adicionar orçamento, cotas, prevenção de cliques duplicados e tratamento de falhas.
-7. Exibir o botão por mídia, prévia e aplicação da nova capa, mantendo o SVG alternativo.
-8. Avaliar chaves individuais, proteção dos segredos e exclusão das credenciais.
-9. Validar a versão em preview antes de propor integração à `main`.
-
+1. Concluir e testar o CRUD atual sem degradar o comportamento existente.
+2. Definir limites internos e alertas locais, mantendo falha fechada quando o armazenamento gratuito atingir cota.
+3. Projetar a execução local via Docker e um Adapter Pattern com adapters local, administrativo futuro e simulado.
+4. Implementar primeiro o adapter simulado e testes sem rede; depois, somente se aprovado, a integração local sob chave do usuário.
+5. Manter a rota pública permanentemente indisponível enquanto o orçamento do projeto for R$ 0,00.
+6. Só avaliar uma conta administrativa da OpenAI após decisão explícita de orçamento; não criar contas ou credenciais nesta fase.
+7. Reavaliar planos gratuitos nas documentações oficiais antes de contratar ou implantar qualquer serviço; não habilitar cobranças automáticas.
 ## Critérios para considerar a versão pronta
 
 - Um visitante sem login não consegue solicitar gerações pagas.
